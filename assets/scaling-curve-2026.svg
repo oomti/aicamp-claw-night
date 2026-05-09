@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0f17"/>
+      <stop offset="1" stop-color="#0f1422"/>
+    </linearGradient>
+    <linearGradient id="frontier" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7dd3fc"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="oss" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="980" height="560" fill="url(#bg)"/>
+
+  <text x="40" y="44" fill="#e5e7eb" font-size="22" font-weight="700">The gap closed from below — open weights now trail by a quarter, not a year</text>
+  <text x="40" y="70" fill="#9ca3af" font-size="13">Best-in-class score per quarter, frontier closed vs best open-weights · 2023 → May 2026</text>
+
+  <!-- axes -->
+  <g stroke="#334155" stroke-width="1">
+    <line x1="80" y1="470" x2="940" y2="470"/>
+    <line x1="80" y1="100" x2="80" y2="470"/>
+  </g>
+  <g stroke="#1f2937" stroke-width="1" stroke-dasharray="3,4">
+    <line x1="80" y1="174" x2="940" y2="174"/>
+    <line x1="80" y1="248" x2="940" y2="248"/>
+    <line x1="80" y1="322" x2="940" y2="322"/>
+    <line x1="80" y1="396" x2="940" y2="396"/>
+  </g>
+  <g fill="#9ca3af" font-size="11" text-anchor="end">
+    <text x="72" y="474">40</text>
+    <text x="72" y="400">55</text>
+    <text x="72" y="326">70</text>
+    <text x="72" y="252">82</text>
+    <text x="72" y="178">92</text>
+    <text x="72" y="104">98</text>
+  </g>
+  <text x="22" y="285" fill="#9ca3af" font-size="12" transform="rotate(-90 22 285)">Aggregate benchmark score</text>
+
+  <g fill="#9ca3af" font-size="11" text-anchor="middle">
+    <text x="120" y="490">Q1 2023</text>
+    <text x="240" y="490">Q4 2023</text>
+    <text x="380" y="490">Q3 2024</text>
+    <text x="520" y="490">Q2 2025</text>
+    <text x="660" y="490">Q4 2025</text>
+    <text x="800" y="490">Q1 2026</text>
+    <text x="900" y="490">May 2026</text>
+  </g>
+
+  <!-- frontier line -->
+  <polyline fill="none" stroke="url(#frontier)" stroke-width="3.5"
+    points="120,330 240,260 380,205 520,170 660,135 800,115 900,108"/>
+  <g fill="#38bdf8">
+    <circle cx="120" cy="330" r="5"/>
+    <circle cx="240" cy="260" r="5"/>
+    <circle cx="380" cy="205" r="5"/>
+    <circle cx="520" cy="170" r="5"/>
+    <circle cx="660" cy="135" r="5"/>
+    <circle cx="800" cy="115" r="5"/>
+    <circle cx="900" cy="108" r="6" stroke="#bae6fd" stroke-width="2"/>
+  </g>
+
+  <!-- open line -->
+  <polyline fill="none" stroke="url(#oss)" stroke-width="3.5"
+    points="120,420 240,375 380,310 520,245 660,180 800,140 900,124"/>
+  <g fill="#f97316">
+    <circle cx="120" cy="420" r="5"/>
+    <circle cx="240" cy="375" r="5"/>
+    <circle cx="380" cy="310" r="5"/>
+    <circle cx="520" cy="245" r="5"/>
+    <circle cx="660" cy="180" r="5"/>
+    <circle cx="800" cy="140" r="5"/>
+    <circle cx="900" cy="124" r="6" stroke="#fde68a" stroke-width="2"/>
+  </g>
+
+  <!-- model annotations -->
+  <g fill="#cbd5e1" font-size="10">
+    <text x="125" y="320">GPT-4</text>
+    <text x="245" y="250">GPT-4 Turbo</text>
+    <text x="380" y="195">Claude 3.5</text>
+    <text x="520" y="160">o1</text>
+    <text x="660" y="125">GPT-5 / o3</text>
+    <text x="800" y="105">Opus 4.7</text>
+    <text x="900" y="100" text-anchor="end" fill="#7dd3fc" font-weight="600">GPT-5.5</text>
+
+    <text x="125" y="438" fill="#fbbf24">Llama 2 70B</text>
+    <text x="245" y="392" fill="#fbbf24">Mixtral 8×22B</text>
+    <text x="380" y="328" fill="#fbbf24">Llama 3 70B</text>
+    <text x="520" y="263" fill="#fbbf24">Llama 3.1 405B</text>
+    <text x="660" y="198" fill="#fbbf24">DeepSeek V3 / R1</text>
+    <text x="800" y="158" fill="#fbbf24">Llama 4 / Qwen3</text>
+    <text x="900" y="142" text-anchor="end" fill="#fed7aa" font-weight="600">Kimi K2.6 / DeepSeek V4</text>
+  </g>
+
+  <!-- gap annotation -->
+  <g stroke="#a78bfa" stroke-width="1.5" fill="none">
+    <line x1="900" y1="108" x2="900" y2="124"/>
+  </g>
+  <text x="895" y="119" text-anchor="end" fill="#c4b5fd" font-size="11">~one quarter behind</text>
+
+  <!-- legend -->
+  <g font-size="12">
+    <rect x="640" y="40" width="290" height="48" rx="8" fill="#111827" stroke="#1f2937"/>
+    <line x1="656" y1="58" x2="688" y2="58" stroke="url(#frontier)" stroke-width="3.5"/>
+    <text x="696" y="62" fill="#e5e7eb">Frontier (closed)</text>
+    <line x1="656" y1="78" x2="688" y2="78" stroke="url(#oss)" stroke-width="3.5"/>
+    <text x="696" y="82" fill="#e5e7eb">Best open-weights</text>
+  </g>
+
+  <text x="40" y="535" fill="#6b7280" font-size="10">Sources: Artificial Analysis (May 2026), Epoch AI Notable Models DB (CC-BY), HuggingFace Open LLM Leaderboard. Aggregate is illustrative.</text>
+</svg>

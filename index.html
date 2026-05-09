@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bring Your Agentic Framework — AICamp London, May 7</title>
+<style>
+  /* ─────────────────────────  reset  ───────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    background: #06060a; color: #eee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 22px; line-height: 1.45;
+  }
+  :root {
+    --accent:  #ff6b35;
+    --accent2: #4dd2ff;
+    --accent3: #b06bff;
+    --muted:   #888;
+    --good:    #6fdc8c;
+    --bad:     #ff5c5c;
+    --bg-alt:  rgba(20, 20, 26, 0.72);
+    --border:  rgba(255, 255, 255, 0.08);
+  }
+
+  /* ─────────────────────────  animated background  ───────────────────────── */
+  .bg-mesh {
+    position: fixed; inset: 0;
+    z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 50% at 15% 25%, rgba(255, 107, 53, 0.18), transparent 60%),
+      radial-gradient(ellipse 55% 45% at 85% 30%, rgba(77, 210, 255, 0.16), transparent 60%),
+      radial-gradient(ellipse 70% 55% at 50% 95%, rgba(176, 107, 255, 0.14), transparent 60%),
+      radial-gradient(ellipse 40% 35% at 80% 80%, rgba(111, 220, 140, 0.10), transparent 60%);
+    filter: blur(40px);
+    animation: mesh-drift 28s ease-in-out infinite alternate;
+  }
+  @keyframes mesh-drift {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(2%, -1.5%) scale(1.05); }
+    100% { transform: translate(-1.5%, 2%) scale(0.98); }
+  }
+
+  /* subtle moving grid overlay */
+  .bg-grid {
+    position: fixed; inset: 0;
+    z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 40%, transparent 100%);
+    animation: grid-drift 60s linear infinite;
+  }
+  @keyframes grid-drift {
+    from { background-position: 0 0, 0 0; }
+    to   { background-position: 64px 64px, 64px 64px; }
+  }
+
+  /* drifting particles container */
+  .bg-particles {
+    position: fixed; inset: 0;
+    z-index: -1; pointer-events: none;
+    overflow: hidden;
+  }
+  .bg-particles span {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    animation: float 18s linear infinite;
+    opacity: 0;
+  }
+  @keyframes float {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-110vh) translateX(30px); opacity: 0; }
+  }
+  .bg-particles span:nth-child(1)  { left:  5%; bottom: -10px; animation-delay:  0s;  background: rgba(255, 107, 53, 0.5); }
+  .bg-particles span:nth-child(2)  { left: 15%; bottom: -10px; animation-delay:  3s;  background: rgba(77, 210, 255, 0.4); }
+  .bg-particles span:nth-child(3)  { left: 25%; bottom: -10px; animation-delay:  6s;  width: 3px; height: 3px; }
+  .bg-particles span:nth-child(4)  { left: 38%; bottom: -10px; animation-delay:  9s;  background: rgba(176, 107, 255, 0.4); }
+  .bg-particles span:nth-child(5)  { left: 50%; bottom: -10px; animation-delay: 12s; }
+  .bg-particles span:nth-child(6)  { left: 62%; bottom: -10px; animation-delay:  1s;  background: rgba(255, 107, 53, 0.4); }
+  .bg-particles span:nth-child(7)  { left: 73%; bottom: -10px; animation-delay:  4s;  width: 5px; height: 5px; background: rgba(77, 210, 255, 0.3); }
+  .bg-particles span:nth-child(8)  { left: 82%; bottom: -10px; animation-delay:  7s; }
+  .bg-particles span:nth-child(9)  { left: 91%; bottom: -10px; animation-delay: 10s;  background: rgba(176, 107, 255, 0.5); }
+  .bg-particles span:nth-child(10) { left: 30%; bottom: -10px; animation-delay: 14s;  width: 6px; height: 6px; background: rgba(111, 220, 140, 0.4); }
+  .bg-particles span:nth-child(11) { left: 67%; bottom: -10px; animation-delay: 16s;  width: 3px; height: 3px; }
+  .bg-particles span:nth-child(12) { left: 45%; bottom: -10px; animation-delay:  8s;  background: rgba(255, 107, 53, 0.3); }
+
+  /* "reduce motion" — respect users who set it */
+  @media (prefers-reduced-motion: reduce) {
+    .bg-mesh, .bg-grid, .bg-particles span { animation: none !important; }
+  }
+
+  /* ─────────────────────────  deck shell  ───────────────────────── */
+  .deck {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    padding: 4vh 6vw 6vh 6vw;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; animation: fadein 220ms ease-out; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ─────────────────────────  chrome  ───────────────────────── */
+  .nav {
+    position: fixed; bottom: 14px; right: 18px;
+    display: flex; gap: 10px; align-items: center;
+    font-size: 13px; color: var(--muted); z-index: 10;
+  }
+  .nav button {
+    background: #1a1a1a; color: #ccc; border: 1px solid #333;
+    border-radius: 4px; padding: 4px 10px; cursor: pointer;
+    font-family: inherit; font-size: 13px;
+  }
+  .nav button:hover { background: #222; color: var(--accent); }
+  .counter { font-variant-numeric: tabular-nums; }
+
+  .footer-ribbon {
+    position: fixed; bottom: 14px; left: 18px;
+    font-size: 12px; color: var(--muted); z-index: 10;
+  }
+  .progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: var(--accent);
+    transition: width 220ms ease-out;
+    z-index: 11;
+  }
+
+  /* ─────────────────────────  typography  ───────────────────────── */
+  h1, h2, h3 {
+    font-weight: 600; letter-spacing: -0.015em;
+    margin: 0 0 0.4em 0;
+  }
+  h1 { font-size: 3.2em; line-height: 1.1; }
+  h2 { font-size: 2em;   line-height: 1.15; color: #fff; }
+  h3 { font-size: 1.3em; color: var(--accent); margin: 0 0 0.2em 0; }
+  p  { margin: 0.4em 0; }
+  ul, ol { margin: 0.4em 0; padding-left: 1.4em; }
+  li { margin: 0.25em 0; }
+
+  .accent  { color: var(--accent); }
+  .accent2 { color: var(--accent2); }
+  .muted   { color: var(--muted); }
+  .small   { font-size: 0.78em; }
+  .xs      { font-size: 0.62em; }
+  .center  { text-align: center; }
+  .strong-quote {
+    font-size: 1.6em; line-height: 1.35; font-weight: 500;
+    text-align: center;
+  }
+  blockquote {
+    margin: 0.5em 0; padding: 0.5em 1em;
+    border-left: 4px solid var(--accent);
+    background: rgba(255,107,53,0.08);
+  }
+  code {
+    background: #1a1a1a; padding: 1px 5px; border-radius: 3px;
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.85em;
+  }
+  pre {
+    background: #111; border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.8em 1em; font-size: 0.62em; overflow: auto;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  a { color: var(--accent2); text-decoration: none; border-bottom: 1px dotted var(--accent2); }
+
+  /* ─────────────────────────  layout helpers  ───────────────────────── */
+  .fill { flex: 1; min-height: 0; }
+  .stack { display: flex; flex-direction: column; gap: 0.6em; }
+  .row   { display: flex; gap: 1.2em; align-items: stretch; }
+  .row > * { flex: 1; min-width: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.9em; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8em; }
+
+  .card {
+    background: var(--bg-alt); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1em 1.1em;
+  }
+  .card h3 { margin-top: 0; }
+
+  /* ─────────────────────────  layer stack  ───────────────────────── */
+  .layers { display: flex; flex-direction: column; gap: 8px; }
+  .layer {
+    padding: 0.8em 1.2em; border-radius: 8px; border: 1px solid #444;
+    display: flex; flex-direction: column; gap: 0.2em;
+  }
+  .layer-1 { background: #15324a; }
+  .layer-2 { background: #4a2a3a; }
+  .layer-3 { background: #2a4a2a; }
+  .layer .tag { color: var(--accent); font-size: 0.65em; letter-spacing: 0.04em; text-transform: uppercase; }
+  .layer .body { font-size: 1em; }
+
+  /* ─────────────────────────  numbered best-practice  ───────────────────────── */
+  .bp { counter-reset: bp; list-style: none; padding: 0; margin: 0.5em 0; }
+  .bp li {
+    counter-increment: bp;
+    position: relative; padding-left: 2.4em; margin-bottom: 0.7em;
+    font-size: 0.92em;
+  }
+  .bp li::before {
+    content: counter(bp);
+    position: absolute; left: 0; top: 0;
+    width: 1.7em; height: 1.7em; border-radius: 50%;
+    background: var(--accent); color: #000; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.82em;
+  }
+
+  /* ─────────────────────────  table  ───────────────────────── */
+  table { width: 100%; border-collapse: collapse; font-size: 0.78em; }
+  th { text-align: left; color: var(--accent); border-bottom: 1px solid var(--accent); padding: 0.4em 0.7em; }
+  td { padding: 0.4em 0.7em; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+
+  /* ─────────────────────────  images / figure  ───────────────────────── */
+  figure { margin: 0; display: flex; flex-direction: column; gap: 0.4em; }
+  figure img {
+    max-width: 100%; max-height: 50vh; object-fit: contain;
+    border: 1px solid var(--border); border-radius: 6px; background: #111;
+  }
+  figcaption {
+    font-size: 0.68em; color: var(--muted); text-align: center;
+  }
+  /* Image placeholder when no asset yet */
+  .img-placeholder {
+    border: 2px dashed #333; border-radius: 6px;
+    background: #111; color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 2em; font-size: 0.8em;
+    min-height: 30vh;
+  }
+
+  /* ─────────────────────────  workflow grid  ───────────────────────── */
+  .workflow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7em; }
+  .workflow .item {
+    background: var(--bg-alt); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.6em 0.8em; font-size: 0.85em;
+  }
+  .workflow .item b { color: var(--accent2); display: block; margin-bottom: 0.1em; }
+
+  /* ─────────────────────────  references  ───────────────────────── */
+  .refs { font-size: 0.78em; }
+  .refs li { margin-bottom: 0.45em; }
+  .refs .src { color: var(--muted); }
+
+  /* ─────────────────────────  tagline & title slide  ───────────────────────── */
+  .title-slide {
+    align-items: center; justify-content: center; text-align: center;
+  }
+  .title-slide .sup { color: var(--muted); font-size: 0.9em; letter-spacing: 0.08em; }
+  .title-slide h1 { margin-top: 0.3em; }
+
+  /* ─────────────────────────  utilities  ───────────────────────── */
+  .pull { color: var(--accent); font-weight: 600; }
+  .lead { font-size: 1.1em; color: #ccc; max-width: 70ch; }
+  .hr { height: 1px; background: var(--border); margin: 0.6em 0; border: none; }
+
+  /* ─────────────────────────  glassmorphism on cards  ───────────────────────── */
+  .card, .layer, .workflow .item {
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04);
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  }
+  .card:hover, .workflow .item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255,107,53,0.35);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,107,53,0.18);
+  }
+
+  /* ─────────────────────────  gradient text & glow  ───────────────────────── */
+  .gradient-text {
+    background: linear-gradient(120deg, #ff6b35 0%, #ffaf6b 30%, #4dd2ff 65%, #b06bff 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: shimmer 8s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+  .glow {
+    text-shadow:
+      0 0 20px rgba(255,107,53,0.45),
+      0 0 40px rgba(255,107,53,0.18);
+  }
+
+  /* ─────────────────────────  per-slide content stagger  ───────────────────────── */
+  .slide.active > * {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: rise 520ms cubic-bezier(0.2, 0.65, 0.3, 1) forwards;
+  }
+  .slide.active > *:nth-child(1) { animation-delay:  60ms; }
+  .slide.active > *:nth-child(2) { animation-delay: 140ms; }
+  .slide.active > *:nth-child(3) { animation-delay: 220ms; }
+  .slide.active > *:nth-child(4) { animation-delay: 300ms; }
+  .slide.active > *:nth-child(5) { animation-delay: 380ms; }
+  .slide.active > *:nth-child(6) { animation-delay: 460ms; }
+  .slide.active > *:nth-child(7) { animation-delay: 540ms; }
+  .slide.active > *:nth-child(8) { animation-delay: 620ms; }
+  @keyframes rise {
+    to { opacity: 1; transform: none; }
+  }
+
+  /* layer stack rises one at a time */
+  .slide.active .layer {
+    opacity: 0; transform: translateX(-20px);
+    animation: slide-in 600ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+  .slide.active .layer:nth-child(1) { animation-delay: 220ms; }
+  .slide.active .layer:nth-child(2) { animation-delay: 360ms; }
+  .slide.active .layer:nth-child(3) { animation-delay: 500ms; }
+  @keyframes slide-in {
+    to { opacity: 1; transform: none; }
+  }
+
+  /* workflow grid items pop in */
+  .slide.active .workflow .item {
+    opacity: 0; transform: scale(0.92);
+    animation: pop 380ms cubic-bezier(0.2, 0.7, 0.3, 1.2) forwards;
+  }
+  .slide.active .workflow .item:nth-child(1) { animation-delay: 200ms; }
+  .slide.active .workflow .item:nth-child(2) { animation-delay: 260ms; }
+  .slide.active .workflow .item:nth-child(3) { animation-delay: 320ms; }
+  .slide.active .workflow .item:nth-child(4) { animation-delay: 380ms; }
+  .slide.active .workflow .item:nth-child(5) { animation-delay: 440ms; }
+  .slide.active .workflow .item:nth-child(6) { animation-delay: 500ms; }
+  .slide.active .workflow .item:nth-child(7) { animation-delay: 560ms; }
+  .slide.active .workflow .item:nth-child(8) { animation-delay: 620ms; }
+  .slide.active .workflow .item:nth-child(9) { animation-delay: 680ms; }
+  @keyframes pop {
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* numbered best-practice list reveal */
+  .slide.active .bp li {
+    opacity: 0; transform: translateX(-12px);
+    animation: slide-in 460ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+  .slide.active .bp li:nth-child(1) { animation-delay: 220ms; }
+  .slide.active .bp li:nth-child(2) { animation-delay: 320ms; }
+  .slide.active .bp li:nth-child(3) { animation-delay: 420ms; }
+  .slide.active .bp li:nth-child(4) { animation-delay: 520ms; }
+  .slide.active .bp li:nth-child(5) { animation-delay: 620ms; }
+
+  /* card grid stagger */
+  .slide.active .grid-2 > .card,
+  .slide.active .grid-3 > .card {
+    opacity: 0; transform: translateY(14px) scale(0.97);
+    animation: pop 460ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+  .slide.active .grid-2 > .card:nth-child(1) { animation-delay: 240ms; }
+  .slide.active .grid-2 > .card:nth-child(2) { animation-delay: 360ms; }
+  .slide.active .grid-3 > .card:nth-child(1) { animation-delay: 240ms; }
+  .slide.active .grid-3 > .card:nth-child(2) { animation-delay: 320ms; }
+  .slide.active .grid-3 > .card:nth-child(3) { animation-delay: 400ms; }
+  .slide.active .grid-3 > .card:nth-child(4) { animation-delay: 480ms; }
+  .slide.active .grid-3 > .card:nth-child(5) { animation-delay: 560ms; }
+  .slide.active .grid-3 > .card:nth-child(6) { animation-delay: 640ms; }
+
+  /* table rows reveal */
+  .slide.active table tbody tr {
+    opacity: 0; transform: translateX(-10px);
+    animation: slide-in 380ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+  .slide.active table tbody tr:nth-child(1) { animation-delay: 240ms; }
+  .slide.active table tbody tr:nth-child(2) { animation-delay: 320ms; }
+  .slide.active table tbody tr:nth-child(3) { animation-delay: 400ms; }
+  .slide.active table tbody tr:nth-child(4) { animation-delay: 480ms; }
+  .slide.active table tbody tr:nth-child(5) { animation-delay: 560ms; }
+
+  /* nav fade in & button shine */
+  .nav button {
+    position: relative; overflow: hidden;
+  }
+  .nav button::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,107,53,0.18) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 600ms ease;
+  }
+  .nav button:hover::after { transform: translateX(120%); }
+
+  /* progress bar — gradient + soft glow */
+  .progress {
+    background: linear-gradient(90deg, #ff6b35 0%, #ffaf6b 50%, #4dd2ff 100%);
+    box-shadow: 0 0 12px rgba(255,107,53,0.45);
+  }
+
+  /* ─────────────────────────  CPU / memory diagram (slide 4)  ───────────────────────── */
+  .cpu-diagram {
+    display: grid;
+    grid-template-columns: 1fr 60px 1.4fr;
+    gap: 0.8em;
+    align-items: stretch;
+    flex: 1; min-height: 0;
+  }
+  .cpu-box, .mem-box {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7em 0.9em;
+    display: flex; flex-direction: column;
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .cpu-box { border-color: rgba(255,107,53,0.35); }
+  .mem-box { border-color: rgba(77,210,255,0.30); }
+  .cpu-label, .mem-label {
+    font-size: 0.65em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5em;
+  }
+  .mem-label { color: var(--accent2); }
+
+  .cpu-body { display: flex; flex-direction: column; gap: 0.45em; flex: 1; }
+  .cpu-cell {
+    background: rgba(255,107,53,0.08);
+    border: 1px solid rgba(255,107,53,0.25);
+    border-radius: 6px;
+    padding: 0.5em 0.7em;
+    font-size: 0.78em;
+    line-height: 1.3;
+  }
+  .cpu-cell-tag {
+    display: block;
+    font-size: 0.78em;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.15em;
+  }
+  .cpu-clock {
+    margin-top: 0.7em;
+    text-align: center;
+    font-size: 0.7em;
+    color: var(--accent);
+    font-family: "SF Mono", Menlo, monospace;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50%      { opacity: 1; }
+  }
+
+  .cpu-bus {
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    gap: 0.6em;
+  }
+  .bus-arrow {
+    font-size: 0.7em; color: var(--muted);
+    writing-mode: horizontal-tb;
+    animation: bus-flow 2s ease-in-out infinite alternate;
+  }
+  .bus-arrow:nth-child(2) { animation-delay: 1s; }
+  @keyframes bus-flow {
+    0%   { opacity: 0.3; transform: translateX(-3px); }
+    100% { opacity: 1;   transform: translateX( 3px); }
+  }
+
+  .mem-body {
+    display: flex; flex-direction: column;
+    gap: 4px; flex: 1;
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  .mem-cell {
+    border-radius: 4px;
+    padding: 0.45em 0.7em;
+    font-size: 0.72em;
+    line-height: 1.25;
+    border-left: 3px solid;
+  }
+  .mem-tag {
+    display: block;
+    font-size: 0.85em;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 0.1em;
+    letter-spacing: 0.02em;
+  }
+  /* coloured regions of memory — like a hex viewer */
+  .mem-cell.c-system { background: rgba(255, 92, 92,  0.14); border-left-color: #ff5c5c; }
+  .mem-cell.c-rules  { background: rgba(176,107,255, 0.14); border-left-color: #b06bff; }
+  .mem-cell.c-conv   { background: rgba(77, 210,255, 0.14); border-left-color: #4dd2ff; }
+  .mem-cell.c-tool   { background: rgba(111,220,140, 0.14); border-left-color: #6fdc8c; }
+  .mem-cell.c-task   { background: rgba(255,107, 53, 0.16); border-left-color: #ff6b35; }
+  .mem-cell.c-free   { background: rgba(255,255,255, 0.04); border-left-color: #444; color: var(--muted); }
+
+  /* respect reduced motion for the per-slide stagger too */
+  @media (prefers-reduced-motion: reduce) {
+    .slide.active > *,
+    .slide.active .layer,
+    .slide.active .workflow .item,
+    .slide.active .bp li,
+    .slide.active .grid-2 > .card,
+    .slide.active .grid-3 > .card,
+    .slide.active table tbody tr {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- animated background layers -->
+<div class="bg-mesh" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-particles" aria-hidden="true">
+  <span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="footer-ribbon">AICamp London · May 7 2026 · @oomtig</div>
+<div class="nav">
+  <span class="counter" id="counter">1 / 1</span>
+  <button onclick="prev()">←</button>
+  <button onclick="next()">→</button>
+</div>
+
+<div class="deck" id="deck">
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  1 — TITLE                                                ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide title-slide">
+  <p class="sup">AICamp London · May 7 · 2026</p>
+  <h1><span class="gradient-text">Bring Your Agentic Framework</span></h1>
+  <p class="lead muted" style="font-size:1.4em;">Demo &amp; Compare</p>
+  <p class="small" style="margin-top:2em; max-width:50ch;">
+    20 minutes from me. 40 minutes for you.<br/>
+    A primer, not a workshop.
+  </p>
+  <p class="xs muted" style="margin-top:3em;">
+    Tibor &nbsp;·&nbsp; <span class="muted">use ← / → or space to navigate</span>
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  2 — WHAT THIS ISN'T                                      ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>What this <em>isn't</em></h2>
+  <ul class="lead">
+    <li>Not "what is an agent". <span class="muted">You know.</span></li>
+    <li>Not a tool review. <span class="muted">You can read.</span></li>
+    <li>Not a sales pitch. <span class="muted">Nothing here is mine.</span></li>
+  </ul>
+  <hr class="hr" style="margin-top:1.6em;"/>
+  <p class="lead">
+    What it <span class="accent">is</span>: a frame for the choices you're already
+    making, and a 40-minute slot to put them to work.
+  </p>
+  <p class="muted small" style="margin-top:1.2em; max-width:64ch;">
+    I'm sharing this as an <span class="accent2">active user</span> and an
+    <span class="accent2">AI consumer</span> — not as a vendor, not as a researcher.
+    Take what's useful, leave the rest.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  3 — THE THESIS                                           ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide" style="justify-content:center;">
+  <p class="strong-quote">
+    The model is the <span class="accent">processor</span>.<br/>
+    The harness is the <span class="accent">operating system</span>.<br/>
+    The scaffolding is your <span class="accent">shell history</span>.
+  </p>
+  <p class="center muted" style="margin-top:2em; font-size:1.05em;">
+    The labs are racing on the processor.<br/>
+    The harness is where the variety lives — and where the room beside them is.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  4 — AI AS A PROCESSOR (productivity frame)               ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>AI as a processor — literally</h2>
+  <p class="muted">Instructions decode against weights. Memory holds the working state. Output changes state. Loop.</p>
+
+  <div class="cpu-diagram" style="margin-top:0.4em;">
+    <!-- left column: the processor -->
+    <div class="cpu-box">
+      <div class="cpu-label">CPU — the model</div>
+      <div class="cpu-body">
+        <div class="cpu-cell">
+          <span class="cpu-cell-tag">instruction set</span>
+          next-token prediction
+        </div>
+        <div class="cpu-cell">
+          <span class="cpu-cell-tag">register file</span>
+          attention heads
+        </div>
+        <div class="cpu-cell">
+          <span class="cpu-cell-tag">microcode</span>
+          model weights
+        </div>
+      </div>
+      <div class="cpu-clock">⟳ each token = one cycle</div>
+    </div>
+
+    <!-- arrows -->
+    <div class="cpu-bus">
+      <div class="bus-arrow">▶ read</div>
+      <div class="bus-arrow">◀ write</div>
+    </div>
+
+    <!-- right column: memory -->
+    <div class="mem-box">
+      <div class="mem-label">RAM — the context window</div>
+      <div class="mem-body">
+        <div class="mem-cell c-system">
+          <span class="mem-tag">0x0000  system prompt</span>
+          who the agent is, hard rules
+        </div>
+        <div class="mem-cell c-rules">
+          <span class="mem-tag">0x0040  rules / scaffolding</span>
+          CLAUDE.md, project conventions
+        </div>
+        <div class="mem-cell c-conv">
+          <span class="mem-tag">0x0100  conversation</span>
+          messages, prior turns
+        </div>
+        <div class="mem-cell c-tool">
+          <span class="mem-tag">0x0480  tool outputs</span>
+          file reads, command results
+        </div>
+        <div class="mem-cell c-task">
+          <span class="mem-tag">0x07c0  current task state</span>
+          the live working set
+        </div>
+        <div class="mem-cell c-free">
+          <span class="mem-tag">0x0a00  free</span>
+          headroom before truncation
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="muted small center" style="margin-top:0.6em;">
+    Fetch–decode–execute, with prose instead of opcodes.
+    <span class="accent">The harness is the bus. The scaffolding is the BIOS.</span>
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  5 — THE THREE LAYERS                                     ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>The three layers</h2>
+  <p class="muted">Vocabulary so the rest of the talk works.</p>
+  <div class="layers" style="margin-top:0.8em;">
+    <div class="layer layer-3">
+      <span class="tag">Layer 3 — Scaffolding · YOU BUILD</span>
+      <span class="body">Rules files. Prompts. MCP servers. Skills. <span class="muted small">Where personal craft compounds.</span></span>
+    </div>
+    <div class="layer layer-2">
+      <span class="tag">Layer 2 — Harness · YOU CHOOSE</span>
+      <span class="body">The loop. Tools, memory, sandbox. <strong>Software.</strong> <span class="muted small">Claude Code · OpenCode · Cursor · Hermes · Agent Zero · Pi …</span></span>
+    </div>
+    <div class="layer layer-1">
+      <span class="tag">Layer 1 — Model · YOU RENT</span>
+      <span class="body">The brain. <span class="muted small">Claude · GPT · Gemini · DeepSeek · Llama · Qwen …</span></span>
+    </div>
+  </div>
+  <p class="center accent" style="margin-top:1.3em; font-size:1.15em;">
+    One you rent. One you choose. One you build.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  6 — FIVE BEST PRACTICES                                  ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>Five things worth knowing</h2>
+  <ol class="bp">
+    <li><strong>Model-for-task.</strong>
+      <span class="muted">Don't use Opus to rename files. Don't use Haiku to think.</span></li>
+    <li><strong>Multi-model in one workflow.</strong>
+      <span class="muted">Plan with one. Code with another. Review with a third.</span></li>
+    <li><strong>Token economy.</strong>
+      <span class="muted">The cost spread between cheapest-capable and most-expensive frontier is now <strong>over 100×</strong> — and the quality difference is often single-digit percentage points. Read your dashboard. <span class="xs muted">(DeepSeek-V4-Flash-Max $0.17/Mtok ↔ GPT-5.5 Pro $60/Mtok — Artificial Analysis, May 2026)</span></span></li>
+    <li><strong>Tool choice <em>and</em> prompt — different jobs.</strong>
+      <span class="muted">The tool defines the feedback loop and the instruction set; the prompt shapes the output. Both matter — fix the tool first, then tune the prompt.</span></li>
+    <li><strong>Sandbox by default.</strong>
+      <span class="muted">It will run a destructive command one day. Don't be the host.</span></li>
+  </ol>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  7 — MCP vs THE TERMINAL                                  ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>Why MCP, when we have a terminal?</h2>
+  <div class="grid-2" style="margin-top:0.8em;">
+    <div class="card">
+      <h3>The terminal already does everything</h3>
+      <p>The most capable tool the agent can hold.</p>
+      <p class="muted">…and the most dangerous.</p>
+    </div>
+    <div class="card">
+      <h3>MCP adds the missing pieces</h3>
+      <p>Typed surfaces. Capability boundaries. Audit trails.</p>
+      <p class="muted">Governance, not capability.</p>
+    </div>
+  </div>
+  <p class="accent" style="margin-top:1.2em; font-size:1.05em;">
+    MCP exists because we don't trust the agent with the terminal — yet.
+  </p>
+  <p class="muted small">
+    Both will coexist. The one with the audit log wins in the enterprise.
+  </p>
+  <p class="xs muted" style="margin-top:0.4em;">
+    <strong>9,400+ registered MCP servers</strong> · backed by Anthropic, OpenAI, Google, Microsoft · ~80% of Fortune 500 reported adoption · April 2026 MCP Dev Summit drew ~1,200 attendees.
+    Google's <strong>A2A</strong> (agent-to-agent) sits beside it, not against it — MCP for tools, A2A for agents.
+    <span class="xs" style="color:var(--muted);">— modelcontextprotocol.io, May 2026</span>
+  </p>
+</section>
+
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  8 — SECURITY = OLD PLAYBOOK + NEW                        ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>Agent security ≈ corporate IT, applied</h2>
+  <p class="muted">Old playbook (left). New paradigms (right).</p>
+  <div class="grid-2" style="margin-top:0.7em; align-items:start;">
+    <div class="card">
+      <h3 style="font-size:1em; color:var(--accent2);">From corporate IT</h3>
+      <ul class="small" style="margin:0.3em 0 0;">
+        <li><strong>User accounts.</strong> The agent gets its own. Not yours.</li>
+        <li><strong>Firewalls.</strong> Outbound egress is a policy, not a vibe.</li>
+        <li><strong>App permissions.</strong> Same model as your phone.</li>
+        <li><strong>Need-to-know.</strong> Keys for <em>this</em> task. Not the bag.</li>
+        <li><strong>Audit logs.</strong> What did it touch, when, for whom.</li>
+        <li><strong>Sandbox.</strong> VM. Container. Restricted shell.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1em; color:var(--accent3);">New paradigms (agent-shaped)</h3>
+      <ul class="small" style="margin:0.3em 0 0;">
+        <li><strong>Hard boundaries.</strong> Things the agent <em>cannot</em> do.
+          <span class="muted">No network. No <code>rm</code>. No these files.</span></li>
+        <li><strong>Soft boundaries.</strong> Things to <em>watch</em> for.
+          <span class="muted">Keyword scans. Anomaly thresholds. Diff size caps.</span></li>
+        <li><strong>Agents monitoring agents.</strong>
+          <span class="muted">A reviewer model checks the worker model's output before it lands.</span></li>
+        <li><strong>Scope discipline.</strong>
+          <span class="muted">Too much context, poor instruction → poor result. Narrow the job.</span></li>
+        <li><strong>Drift detection.</strong>
+          <span class="muted">When the agent stops behaving like itself, stop the loop.</span></li>
+        <li><strong>Automated output evaluation.</strong>
+          <span class="muted">Tests for agent runs. CI for prose. The DevOps playbook, applied to a non-deterministic worker.</span></li>
+        <li><strong>Treat keys as disposable.</strong>
+          <span class="muted">Rotate after every demo, every share, every doubt. The cost of rotation is a click.</span></li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:1em;">
+    <span class="accent">Junior employee with broad access and short attention</span> —
+    plus a forum moderator watching the chat, and a CI pipeline checking its work.
+    <span class="muted small">The playbook is older than you think; the second half is being written now.</span>
+  </p>
+  <p class="small" style="margin-top:0.6em; max-width:80ch;">
+    <span class="accent2">A note on the public internet.</span>
+    <span class="muted">It became a hostile place years ago. If you don't know what an agent shares onward, or can't detect when it's been steered, don't share data with it. Frameworks and wrappers exist to mediate this — use them. Security work is not optional craft; it's the price of admission.</span>
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  8.5 — WHAT THE RESEARCH IS SAYING                        ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>What the research is saying right now</h2>
+  <p class="muted">Four findings from the last 12 months that should change how you build.</p>
+
+  <div class="grid-2" style="margin-top:0.6em;">
+    <div class="card">
+      <h3 style="font-size:1em;">Task length now doubling every <span class="accent">3–4 months</span></h3>
+      <p class="small">METR's task-horizon measurement: long-run fit was ~7 months/doubling; since the reasoning models hit, it's tightened to ~3 months. Top result: <strong>Claude Opus 4.6 — 30-hour 50% time horizon.</strong> The design problem moves from <em>"can it finish?"</em> to <em>"what's the verification loop when it does?"</em></p>
+      <p class="xs muted">METR <em>Time Horizon 1.1</em>, Jan 2026 · live dashboard updated Apr 15 2026 · <a href="https://metr.org/time-horizons/" target="_blank">metr.org/time-horizons</a></p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1em;">Reasoning is a <span class="accent">dial</span>, not a separate product</h3>
+      <p class="small">"Extended thinking" is the consensus label now. GPT-5.5, Claude Opus 4.7, Gemini 3.1 Pro, Kimi K2.6, DeepSeek-V4 — all toggle reasoning on/off. The right-task envelope has narrowed: thinking-on actively hurts on lookups, simple routing, and latency-bound loops. <em>Routing matters more than ever.</em></p>
+      <p class="xs muted">Artificial Analysis · LLM-Stats · Sui et al. <em>Stop Overthinking</em> (arXiv:2503.16419) — May 2026</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1em;">Long context still ≠ retrieval</h3>
+      <p class="small">1M / 2M-token windows are standard, retrieval still wins. <strong>NoLiMa</strong> (paraphrased-needle test) shows frontier models at ~43% accuracy at 32k where RULER had them at 95%. 2026 replications on 1M-token models: ~30 point accuracy drop when info sits mid-context. Build the index; don't dump the corpus.</p>
+      <p class="xs muted">NoLiMa (Modarressi et al., 2025) · RULER (Hsieh et al., 2024) · <em>Lost in the Middle</em> (Liu et al., 2023)</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1em;">Alignment is <span class="accent">incomplete</span> — and the literature got <em>more</em> worried</h3>
+      <p class="small">Anthropic's 2024 alignment-faking result has been replicated and extended, not refuted. <strong>Agentic Misalignment</strong> (Feb 2026) shows LLM-agents can become insider threats. DeceptionBench, MESA/MASK, Apollo sandbagging, UK + US AISI pre-deployment evals — all point the same way. <strong>No lab has shipped a robust fix.</strong> The reviewer-agent / monitor pattern is necessary, not optional.</p>
+      <p class="xs muted">Anthropic <em>Agentic Misalignment</em> (Feb 2026) · Apollo Research · UK AISI · US AISI</p>
+    </div>
+  </div>
+
+  <p class="accent center" style="margin-top:0.9em;">
+    The frontier is moving on capabilities — and on the failure modes that come with them.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  9 — COMPETITOR LANDSCAPE                                 ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>Who's doing what, briefly</h2>
+  <p class="muted small" style="margin:0;">May 2026 — refreshed from market maps and live GitHub data.</p>
+  <table>
+    <thead><tr><th>Layer</th><th>Players</th><th>Bet</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Frontier (closed)</strong></td>
+          <td>OpenAI · Anthropic · Google · xAI</td>
+          <td>Capex, scale, alignment</td></tr>
+      <tr><td><strong>Open weights</strong></td>
+          <td>Meta · DeepSeek · Qwen · Mistral · MiniMax · Kimi (Moonshot)</td>
+          <td>Catching up from below</td></tr>
+      <tr><td><strong>Inference / infra</strong></td>
+          <td>Together · Fireworks · Groq · Cerebras · Civo · Netmind</td>
+          <td>Cheaper / faster tokens</td></tr>
+      <tr><td><strong>Harness / app</strong></td>
+          <td>Cursor · Claude Code · OpenCode · Goose · Roo Code · Kilo Code · Hermes · Agent Zero · Pi · Manus</td>
+          <td>Workflow, distribution, integration</td></tr>
+      <tr><td><strong>Orchestration</strong></td>
+          <td>LangGraph · CrewAI · AutoGen · Pydantic AI</td>
+          <td>Wiring agents together</td></tr>
+    </tbody>
+  </table>
+  <p class="muted small center" style="margin-top:1em;">
+    Lower the layer → higher the capital cost.<br/>
+    Higher the layer → the more an evening can move.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  9.5 — CREDIT WHERE IT'S DUE (Google long-game)           ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>One thing worth pausing on</h2>
+  <p class="lead muted" style="max-width:64ch;">
+    Some of what we're using tonight is the fruit of a much longer bet
+    than the last two years of headlines.
+  </p>
+
+  <div class="grid-2" style="margin-top:1em;">
+    <div class="card">
+      <h3>The 20-year arc</h3>
+      <ul class="small" style="margin:0;">
+        <li><strong>2014</strong> — Google acquires DeepMind.</li>
+        <li><strong>2015</strong> — TensorFlow open-sourced (Nov 9).</li>
+        <li><strong>2016</strong> — TPU v1 publicly revealed (May).</li>
+        <li><strong>2017</strong> — <em>"Attention Is All You Need"</em> (Jun 12, NeurIPS 2017).</li>
+        <li><strong>2018</strong> — TPU v2 / v3 generation (I/O 2018).</li>
+        <li><strong>2023</strong> — Gemini 1.0 launched (Dec 6).</li>
+        <li><strong>2025</strong> — Antigravity (agent-first IDE, Nov) · Jules.</li>
+        <li><strong>2026</strong> — Cloud Next: <strong>A2A</strong>, Workspace Studio, Gemini 3.1 Pro.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>And the infrastructure caught up</h3>
+      <ul class="small" style="margin:0;">
+        <li><strong>API-first</strong> — every service callable, programmatically.</li>
+        <li><strong>Containerised &amp; orchestrated</strong> — agents can spin up sandboxes on demand.</li>
+        <li><strong>Elastic scale</strong> — pay-per-token, pay-per-second, pay-per-call.</li>
+        <li><strong>Declarative ops</strong> — infra as code is exactly the surface an LLM is good at.</li>
+        <li>Older paradigms — <em>actor model, message passing, dataflow</em> — quietly relevant again.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="accent center" style="margin-top:1.2em; font-size:1.05em;">
+    Long-horizon bets are how you end up underneath everyone else's stack.
+  </p>
+  <p class="muted small center">
+    Two arcs converging — AI-native research, and a cloud built to be programmable. Tonight's venue is not a coincidence. Credit where it's due.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  10 — SHAPE OF THE CURVE                                  ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>The shape of the curve</h2>
+  <div class="grid-2" style="margin-top:0.5em;">
+    <div class="card">
+      <h3>Frontier models</h3>
+      <p>Reasoning toggles, multi-trillion parameters, hardest evals.</p>
+      <p class="small"><strong>SWE-Bench Verified:</strong> Claude Mythos Preview <strong>93.9%</strong>.<br/>
+      <strong>AIME 2025:</strong> Claude Opus 4.6 <strong>99.8%</strong>.</p>
+      <p class="muted small">Each step costs more than the last.</p>
+    </div>
+    <div class="card">
+      <h3>Best open weights</h3>
+      <p>MiniMax M2.5 · Qwen3-235B · DeepSeek V4 · Llama 4.</p>
+      <p class="small"><strong>SWE-Bench Verified:</strong> MiniMax M2.5 <strong>80.2%</strong>.<br/>
+      <strong>AIME 2025:</strong> Qwen3-235B (thinking) <strong>89.2%</strong>.</p>
+      <p class="muted small">Competitive default. Not the leader on the hardest tasks.</p>
+    </div>
+  </div>
+  <figure style="margin-top:0.8em;">
+    <img src="assets/scaling-curve-2026.svg" alt="Frontier closed vs best open-weights, 2023 → May 2026" />
+    <figcaption>Best-in-class score per quarter, frontier closed vs best open-weights · 2023 → May 2026 · cf. Stanford AI Index 2026, Technical Performance.</figcaption>
+  </figure>
+  <p class="accent center" style="margin-top:0.6em;">
+    The gap closed in 2024, reopened slightly in 2025 — open weights are now a competitive default for most tasks, not a leader for the hardest ones.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  11 — THE VARIETY IN THE MARKET                           ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>The variety in the market</h2>
+  <p class="muted">The harness layer is where the activity is — and there is room for many.</p>
+
+  <div class="grid-2" style="margin-top:0.8em;">
+    <div class="card">
+      <h3>From the labs</h3>
+      <ul class="small" style="margin:0;">
+        <li>Anthropic → <strong>Claude Code</strong>, Agent Skills, Agent SDK · <em>Managed Agents</em> (beta, Apr 2026).</li>
+        <li>OpenAI → <strong>Codex CLI</strong>, Agents SDK, agent mode in ChatGPT.</li>
+        <li>Google → <strong>Gemini app</strong>, <strong>Antigravity</strong> (agent-first IDE), Jules.</li>
+        <li>Microsoft → <strong>Copilot</strong> everywhere, Agent mode.</li>
+        <li>Mistral → <strong>Le Chat</strong>, Medium 3.5 Cloud Coding Agents, Agents API.</li>
+      </ul>
+      <p class="xs muted" style="margin:0.4em 0 0;">— each lab's product page, May 2026</p>
+    </div>
+    <div class="card">
+      <h3>From the open ecosystem</h3>
+      <ul class="small" style="margin:0;">
+        <li><strong>opencode</strong> 155k★ · <strong>aider</strong> 44k★ · <strong>goose</strong> 44k★ · <strong>continue</strong> 33k★ · <strong>crush</strong> 24k★ · <strong>Roo Code</strong> 24k★ · <strong>kilocode</strong> 19k★ · <strong>pi-coding-agent</strong> 12k★ — coding.</li>
+        <li><strong>hermes-agent</strong> 134k★ · <strong>OpenHands</strong> 73k★ · <strong>agent-zero</strong> 18k★ — autonomous.</li>
+        <li><strong>autogen</strong> 58k★ · <strong>CrewAI</strong> 51k★ · <strong>LangGraph</strong> 31k★ · <strong>pydantic-ai</strong> 17k★ — orchestration.</li>
+      </ul>
+      <p class="xs muted" style="margin:0.4em 0 0;">— GitHub stars, fetched 2026-05-06</p>
+    </div>
+  </div>
+
+  <p class="accent" style="margin-top:1.2em; font-size:1.05em;">
+    Every one of these is a different answer to the same question:
+    <span class="muted small">how should a human and an LLM do a real piece of work together?</span>
+  </p>
+  <p class="muted small">
+    The market is wide enough for several right answers — which is why this room exists.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  12 — WHAT PULLS AWAY                                     ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>The market that pulls away</h2>
+  <p class="muted">Every dominant default creates the segment that won't take it.</p>
+
+  <div class="grid-3" style="margin-top:0.7em;">
+    <div class="card">
+      <h3 class="accent2" style="font-size:1em;">Privacy</h3>
+      <p class="small">Won't send their codebase, contracts, or patient data to a third-party loop.</p>
+    </div>
+    <div class="card">
+      <h3 class="accent2" style="font-size:1em;">Control</h3>
+      <p class="small">Want to choose the model, swap it tomorrow, audit the prompt, own the logs.</p>
+    </div>
+    <div class="card">
+      <h3 class="accent2" style="font-size:1em;">Compliance</h3>
+      <p class="small">GDPR · SOC 2 · HIPAA · sovereignty. The hosted agent didn't sign a DPA they like.</p>
+    </div>
+    <div class="card">
+      <h3 class="accent2" style="font-size:1em;">Cost shape</h3>
+      <p class="small">A per-seat SaaS bill is different from a per-token cloud bill. Some workloads only work as the latter.</p>
+    </div>
+    <div class="card">
+      <h3 class="accent2" style="font-size:1em;">Specialisation</h3>
+      <p class="small">A general harness is mediocre at everything. A vertical one is excellent at one thing.</p>
+    </div>
+    <div class="card">
+      <h3 class="accent2" style="font-size:1em;">Sovereignty</h3>
+      <p class="small">Country, company, or person — some buyers will not let a US-hosted agent see their work.</p>
+    </div>
+  </div>
+
+  <p style="margin-top:1.1em;">
+    <span class="accent">This is the opening.</span>
+    <span class="muted">Open-source, self-hosted, audit-friendly harnesses serve every box above.</span>
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  13 — THE BIGGER SHIFT                                    ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>The bigger shift</h2>
+  <p class="muted">SaaS is being re-layered. The old software doesn't go away — it gets <em>operated</em>.</p>
+
+  <div class="layers" style="margin-top:0.8em;">
+    <div class="layer" style="background:#3a2a4a;">
+      <span class="tag">New layer — the agent OS</span>
+      <span class="body">Non-deterministic. Goal-driven. Drives everything below it on your behalf.
+      <span class="muted small">Where the next decade of <em>product</em> is being built.</span></span>
+    </div>
+    <div class="layer" style="background:#2a4a3a;">
+      <span class="tag">SaaS / APIs / databases — the substrate</span>
+      <span class="body">Deterministic. Tested. Boring in the good way.
+      <span class="muted small">Doesn't disappear. Becomes the surface the agent calls.</span></span>
+    </div>
+    <div class="layer" style="background:#15324a;">
+      <span class="tag">Infra · OS · network — unchanged</span>
+      <span class="body">The bottom of the stack you've always had.</span>
+    </div>
+  </div>
+
+  <p style="margin-top:1em; font-size:1.05em;">
+    <span class="accent">The agent layer is uncharted territory.</span>
+    <span class="muted">No incumbents yet. Pricing model unsettled. Trust model unsettled. Distribution unsettled.</span>
+  </p>
+  <p class="muted small">
+    Most of the SaaS unicorns of the next decade will live <em>here</em>, not in the substrate below.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  14 — SO WHERE'S YOUR OPPORTUNITY                         ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide" style="justify-content:center;">
+  <h2 class="center">So — where's your opportunity?</h2>
+  <p class="center accent" style="font-size:1.6em; margin-top:1.2em; font-weight:600; max-width:18ch; align-self:center;">
+    What does the market want <em>else</em>?
+  </p>
+  <p class="center" style="margin-top:1.4em; max-width:60ch; align-self:center; font-size:1.05em;">
+    Your VM. Your keys. Your audit log. <span class="muted">A parallel market —
+    not a fringe one — beside the platforms, not against them.</span>
+  </p>
+</section>
+
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  14.4 — A RESPONSIBILITY WORTH NAMING                     ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide" style="justify-content:center;">
+  <h2 class="center">A responsibility worth naming</h2>
+  <p class="center" style="max-width:30ch; align-self:center; margin-top:1em; font-size:1.3em;">
+    What gets freed up<br/>will <span class="accent">concentrate</span> — by default.
+  </p>
+  <p class="center accent" style="max-width:34ch; align-self:center; margin-top:1.4em; font-size:1.4em; font-weight:600;">
+    Build the tools that <em>distribute</em> it.
+  </p>
+  <p class="center muted" style="max-width:48ch; align-self:center; margin-top:1.4em; font-size:1.0em;">
+    Not "save money." <strong>Leave room for other people.</strong>
+  </p>
+</section>
+
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  14.5 — THE ROOM MATTERS                                  ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide" style="justify-content:center;">
+  <h2 class="center">A quick honest aside</h2>
+  <p class="center muted" style="max-width:64ch; align-self:center; font-size:1.05em;">
+    Nobody knows the best answer yet. Everyone is watching what everyone else is doing.
+  </p>
+  <p class="center" style="max-width:64ch; align-self:center; margin-top:1em;">
+    The incentives at the top of the industry are enormous, the stakes are real,
+    and there are open ethical questions the field hasn't solved.
+  </p>
+  <p class="center accent" style="max-width:64ch; align-self:center; margin-top:1em; font-size:1.1em;">
+    A community like this one — where people share what worked and what broke —
+    is part of how the field gets it right.
+  </p>
+  <p class="center muted small" style="max-width:64ch; align-self:center; margin-top:0.6em;">
+    Tonight is forty minutes of doing that, on purpose.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  14.7 — SET UP YOUR OWN                                   ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>So — set up your own</h2>
+  <p class="muted" style="max-width:72ch;">
+    The frontier providers are converging on the <em>everything app</em> —
+    a different "everything app" from each lab, competing with every other "everything app."
+    That race is theirs.
+  </p>
+  <p style="margin-top:0.8em; max-width:74ch;">
+    The race that's <span class="accent">ours</span> is different.
+    The infrastructure already exists — cloud, containers, open-weight models, open-source harnesses.
+    The pieces are on the shelf. What's missing is the assembly,
+    and that's a personal call, not an industry one.
+  </p>
+
+  <div class="grid-3" style="margin-top:1em;">
+    <div class="card">
+      <h3 class="accent2" style="font-size:0.95em;">Personal</h3>
+      <p class="small">Your VM. Your keys. Your audit log. Your choice of model — swappable tomorrow.</p>
+    </div>
+    <div class="card">
+      <h3 class="accent2" style="font-size:0.95em;">Open-source</h3>
+      <p class="small">The harness layer is mostly MIT / Apache 2 / GPL. Read the loop. Modify it. Ship it back.</p>
+    </div>
+    <div class="card">
+      <h3 class="accent2" style="font-size:0.95em;">Self-owned</h3>
+      <p class="small">No platform decides tomorrow what your workflow can do. You do.</p>
+    </div>
+  </div>
+
+  <p class="accent center" style="margin-top:1.1em; font-size:1.15em;">
+    Took an evening. Will take you an evening.
+  </p>
+  <p class="muted small center" style="margin-top:0.4em;">
+    Step-by-step setup reference at the end of the deck. <span class="xs">(Page&nbsp;through if you want to photograph it.)</span>
+  </p>
+</section>
+
+
+
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  15 — DEMO RIG                                            ║
+
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>What I'm about to show</h2>
+  <p>Three open-source <strong>harnesses</strong>. Multiple <strong>model providers</strong>. One VM.</p>
+  <div class="row" style="margin-top:0.8em; flex:1; min-height:0;">
+    <pre style="flex:1;">
+┌──────────────────────────────────────────────────────────────────┐
+│ Remote VM (Debian, public IP, SSH key only, tmux)                │
+│                                                                  │
+│         ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
+│         │ Agent Zero   │  │   Hermes     │  │     Pi       │     │
+│         │  + Gemini    │  │ + OpenAI-API │  │  + Claude    │     │
+│         │  web :50001  │  │  tmux / CLI  │  │  tmux / CLI  │     │
+│         └──────────────┘  └──────────────┘  └──────────────┘     │
+│                │                  │                 │            │
+│                └────────┬─────────┴────────┬────────┘            │
+│                         │ shared /workspace                      │
+└─────────────────────────┼────────────────────────────────────────┘
+                          │
+                ssh -L 50001:localhost:50001     (Hermes / Pi: tmux over ssh)
+                          │
+                      ▼ browser ▼     (Agent Zero only)
+    </pre>
+  </div>
+  <p class="muted small">
+    Took an evening to put together — each install is a single <code>curl | bash</code>.
+    The harness layer is the layer where an evening still moves the needle.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  16 — THE ONE LINE                                        ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide" style="justify-content:center;">
+  <p class="strong-quote">
+    The <span class="accent">harness</span> is what you reach for.<br/>
+    The <span class="accent">model</span> is what you swap.<br/>
+    The <span class="accent">scaffolding</span> is what you keep<br/>
+    <span class="muted" style="font-size:0.7em;">when you change either.</span>
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  17 — THE COST OF THE LOOP                                ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>One cost worth naming</h2>
+  <p class="lead muted" style="max-width:62ch;">
+    The creative process is sometimes the loop itself —
+    reviewing, fiddling, second-guessing — and the small
+    insights live in those revisions.
+  </p>
+
+  <div class="grid-2" style="margin-top:1em;">
+    <div class="card">
+      <h3>What agents speed up</h3>
+      <ul class="small" style="margin:0;">
+        <li>Drafting. Refactoring. Boilerplate.</li>
+        <li>The mechanical middle — tedious by hand.</li>
+        <li>Getting from 0 → 70% in minutes instead of hours.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What you can lose</h3>
+      <ul class="small" style="margin:0;">
+        <li>The detail you'd notice <em>only</em> by writing it yourself.</li>
+        <li>The accidental insight from the third revision.</li>
+        <li>The craftsmanship that lives in the last 10%.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p style="margin-top:1.2em;">
+    <span class="accent">Stay in the loop where the loop matters.</span>
+    <span class="muted">Let the agent do the part that doesn't.</span>
+  </p>
+  <p class="muted small" style="margin-top:0.3em;">
+    Speed is real. So is the cost of overlooking. Choose where each one applies.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  17.5 — YOUR SETUP, YOUR WORKFLOW                         ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>Your setup, your workflow</h2>
+  <p class="lead muted" style="max-width:70ch;">
+    There are so many options out there. We've shown ours.
+    We'd like to see <span class="accent">yours</span>.
+  </p>
+
+  <div class="grid-2" style="margin-top:0.9em;">
+    <div class="card">
+      <h3>What we're curious about</h3>
+      <ul class="small" style="margin:0;">
+        <li>What harness do you reach for first?</li>
+        <li>Which models, for which kinds of work?</li>
+        <li>What scaffolding pattern actually saved you time?</li>
+        <li>What broke last week — and what did you change?</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>How to share it</h3>
+      <ul class="small" style="margin:0;">
+        <li>At a station — show two or three people what you've got.</li>
+        <li>In the open floor — five minutes, screen up, walk us through.</li>
+        <li>Pair on it — find someone using a different harness and compare.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="accent center" style="margin-top:1.2em; font-size:1.1em;">
+    The point of tonight isn't my demo. It's the room comparing notes.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  18 — YOUR TURN                                           ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>Your turn — 40 minutes</h2>
+  <ol style="font-size:1.05em;">
+    <li>Pair up. <span class="muted small">(or solo if you brought your kit)</span></li>
+    <li>Pick a prompt from the sheet. <span class="muted small">(or bring your own)</span></li>
+    <li>Pick a harness. Pick a model. <span class="muted small">(yours, or one of ours)</span></li>
+    <li>Go.</li>
+  </ol>
+  <p class="muted small" style="margin-top:1em;">
+    I'll walk between stations. Two or three teams show what they got at the end.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  19a — THE PROMPTS                                        ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>Pick a prompt</h2>
+  <div class="grid-3" style="margin-top:0.6em;">
+    <div class="card"><h3 style="font-size:1em;">Build</h3>
+      <p class="small">A browser game. Snake, Breakout, anything single-page.</p></div>
+    <div class="card"><h3 style="font-size:1em;">Analyse</h3>
+      <p class="small">A public dataset → three findings + a chart.</p></div>
+    <div class="card"><h3 style="font-size:1em;">Integrate</h3>
+      <p class="small">Webcam → vision model → something that responds.</p></div>
+    <div class="card"><h3 style="font-size:1em;">Fix <span class="muted xs">(trap)</span></h3>
+      <p class="small">A small repo with a failing test.</p></div>
+    <div class="card"><h3 style="font-size:1em;">Spec <span class="muted xs">(trap)</span></h3>
+      <p class="small">A one-page spec to build.</p></div>
+    <div class="card"><h3 style="font-size:1em;">Bring</h3>
+      <p class="small">The thing you've been meaning to write.</p></div>
+  </div>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  19b — THE PUNCHLINE                                      ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide" style="justify-content:center;">
+  <p class="strong-quote">
+    The interesting variable<br/>
+    isn't <span class="muted">who ships</span>.<br/>
+    It's <span class="accent">who notices</span><br/>
+    when the agent is wrong.
+  </p>
+</section>
+
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  20 — WHAT WE'LL COMPARE                                  ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>What we'll compare</h2>
+  <ul style="font-size:1.05em;">
+    <li>Did it run end-to-end? <span class="muted small">(binary)</span></li>
+    <li>Agent-turns to finish. <span class="muted small">(efficiency)</span></li>
+    <li>Tokens / cost. <span class="muted small">(if your dashboard shows it)</span></li>
+    <li>Where it broke. <span class="muted small">(the most useful answer)</span></li>
+  </ul>
+  <p class="muted small" style="margin-top:1.2em;">
+    Not a leaderboard. A side-by-side. The point is to <em>see</em>, not to win.<br/>
+    Most efficient · Cheapest finisher · Best failure · Most surprising finding.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  21 — REFERENCES                                          ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>References &amp; further reading</h2>
+  <ul class="refs">
+    <li><strong>Anthropic — Claude Code &amp; Skills.</strong>
+      <a href="https://docs.claude.com" target="_blank">docs.claude.com</a>
+      <span class="src">— sub-agents via the Task tool, Skills system.</span></li>
+    <li><strong>Pi — coding agent.</strong>
+      <a href="https://github.com/mariozechner/pi-ai" target="_blank">github.com/mariozechner/pi-ai</a>
+      <span class="src">— MIT npm CLI, BYOK across providers, terminal-first.</span></li>
+    <li><strong>OpenCode.</strong>
+      <a href="https://github.com/sst/opencode" target="_blank">github.com/sst/opencode</a>
+      <span class="src">— MIT terminal/VS Code agent, ACP server, custom subagents.</span></li>
+    <li><strong>Agent Zero.</strong>
+      <a href="https://github.com/agent0ai/agent-zero" target="_blank">github.com/agent0ai/agent-zero</a>
+      <span class="src">— Generalist autonomous agent, web UI, Docker.</span></li>
+    <li><strong>Hermes Agent (Nous Research).</strong>
+      <a href="https://github.com/NousResearch/hermes-agent" target="_blank">github.com/NousResearch/hermes-agent</a>
+      <span class="src">— MIT, six terminal backends, messaging gateway.</span></li>
+    <li><strong>OpenHands.</strong>
+      <a href="https://github.com/OpenHands/OpenHands" target="_blank">github.com/OpenHands/OpenHands</a>
+      <span class="src">— SDK + GUI, scales to 1000s of agents.</span></li>
+    <li><strong>Model Context Protocol.</strong>
+      <a href="https://modelcontextprotocol.io" target="_blank">modelcontextprotocol.io</a>
+      <span class="src">— Typed tool surfaces for agents.</span></li>
+    <li><strong>Stanford HAI — AI Index Report 2026</strong> (April 2026).
+      <a href="https://hai.stanford.edu/ai-index/2026-ai-index-report" target="_blank">hai.stanford.edu/ai-index/2026</a>
+      <span class="src">— Open vs closed gap reopened to ~3.3% in March 2026 after closing to ~0.5% in Aug 2024.</span></li>
+    <li><strong>Epoch AI — model scaling data.</strong>
+      <a href="https://epoch.ai" target="_blank">epoch.ai</a>
+      <span class="src">— Compute, data, parameter trends.</span></li>
+    <li><strong>SWE-Bench Verified leaderboard</strong> (May 2026).
+      <a href="https://swebench.com" target="_blank">swebench.com</a>
+      <span class="src">— Top: Claude Mythos Preview 93.9%; best open: MiniMax M2.5 80.2%. Same model across harnesses ranges 10–15 points.</span></li>
+    <li><strong>METR — Time Horizon 1.1</strong> (Jan 2026, dashboard updated Apr 15).
+      <a href="https://metr.org/time-horizons/" target="_blank">metr.org/time-horizons</a>
+      <span class="src">— Task length doubling every 3–4 months; Claude Opus 4.6 at 30-hour 50% horizon.</span></li>
+    <li><strong>Anthropic — <em>Agentic Misalignment</em></strong> (Feb 2026).
+      <a href="https://www.anthropic.com/research" target="_blank">anthropic.com/research</a>
+      <span class="src">— LLM-agents as insider threats. Reviewer-agent / monitor pattern needed.</span></li>
+    <li><strong>NoLiMa — paraphrased-needle long-context test</strong> (Modarressi et al.).
+      <a href="https://arxiv.org/abs/2502.05167" target="_blank">arxiv.org/abs/2502.05167</a>
+      <span class="src">— Frontier models ~43% at 32k where RULER had them at 95%.</span></li>
+  </ul>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  22 — CLOSING                                             ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide title-slide">
+  <h2>Tonight is the primer.</h2>
+  <p class="muted" style="font-size:1.1em;">The longer thing comes next.</p>
+  <p class="strong-quote glow" style="margin-top:1.5em; font-size:1.4em;">
+    <span class="gradient-text">The frontier labs are renting you a brain.<br/>
+    Tonight is about owning everything else.</span>
+  </p>
+  <p class="xs muted" style="margin-top:3em;">
+    Slides &amp; demo · github.com/&lt;tbd&gt;/AICamp-ClawNight
+  </p>
+  <p class="xs muted" style="margin-top:0.6em;">
+    Setup reference — six slides ahead. <span class="muted">(arrow → / space)</span>
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  S0 — SETUP REFERENCE · COVER                             ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide title-slide">
+  <p class="sup">REFERENCE · steal these</p>
+  <h1 style="font-size:2.6em;">
+    <span class="gradient-text">Set up your own — six slides</span>
+  </h1>
+  <p class="lead muted" style="margin-top:1em; max-width:60ch;">
+    The whole evening, on six pages. Photograph each one and you have
+    everything you need to rebuild what you saw tonight.
+  </p>
+  <ol class="small" style="margin-top:1.4em; max-width:54ch; align-self:center; text-align:left;">
+    <li><strong>S1</strong> — Make an SSH keypair (mac · Linux · Windows).</li>
+    <li><strong>S2</strong> — Create the VM <span class="muted">(GCP / AWS / OVH / Hetzner — same shape).</span></li>
+    <li><strong>S3</strong> — Two things people always miss <span class="muted">(port 22, disk size).</span></li>
+    <li><strong>S4</strong> — SSH in <span class="muted">(and the GCP username gotcha).</span></li>
+    <li><strong>S5</strong> — Reach the web GUI <span class="muted">(Agent Zero, code-server — anything browser-based).</span></li>
+    <li><strong>S6</strong> — Install your harness from <em>its own homepage</em>.</li>
+  </ol>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  S1 — MAKE A KEYPAIR                                      ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>S1 · Make an SSH keypair (laptop, once)</h2>
+  <p class="muted" style="max-width:64ch;">
+    A private key stays on your laptop. The matching public key is what
+    you paste into the cloud console.
+  </p>
+
+  <div class="grid-2" style="margin-top:0.8em;">
+    <div class="card" style="padding:0.9em 1em;">
+      <h3 style="font-size:1em; color:var(--accent2);">macOS &amp; Linux</h3>
+<pre style="margin:0; font-size:0.78em; line-height:1.5;">
+ssh-keygen -t ed25519 -f ~/.ssh/aicamp
+<span class="muted"># press ↩ for no passphrase (or set one)</span>
+
+cat ~/.ssh/aicamp.pub        <span class="muted"># this line is your <strong>public</strong> key — copy it</span>
+</pre>
+    </div>
+    <div class="card" style="padding:0.9em 1em;">
+      <h3 style="font-size:1em; color:var(--accent2);">Windows (PowerShell)</h3>
+<pre style="margin:0; font-size:0.78em; line-height:1.5;">
+ssh-keygen -t ed25519 `
+  -f $env:USERPROFILE\.ssh\aicamp
+
+type $env:USERPROFILE\.ssh\aicamp.pub
+<span class="muted"># copy that whole line — that's your public key</span>
+</pre>
+    </div>
+  </div>
+
+  <p class="muted small" style="margin-top:1em;">
+    <span class="accent2">Two files appear:</span>
+    <code>aicamp</code> (private — never share, never paste anywhere)
+    and <code>aicamp.pub</code> (public — paste into clouds, GitHub, etc.).
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  S2 — CREATE THE VM                                       ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>S2 · Create the VM <span class="muted" style="font-size:0.6em;">— in any cloud console</span></h2>
+
+  <ol class="bp">
+    <li><strong>Create an account</strong>
+      <span class="muted">if you don't have one. Most clouds give a free trial.</span></li>
+    <li><strong>Sign in. Create a project.</strong>
+      <span class="muted">In GCP this is required; in AWS a region or account; in OVH a workspace. Same idea.</span></li>
+    <li><strong>Enable the Compute API.</strong>
+      <span class="muted">Lets you create VMs. One click. Most clouds do this implicitly when you create the first instance.</span></li>
+    <li><strong>Create a compute instance.</strong>
+      <span class="muted">Debian 12 or Ubuntu LTS · the smallest tier that's not free-tier-only · paste your <code>aicamp.pub</code> in the SSH-keys field.</span></li>
+    <li><strong>Note the public IP</strong> — you'll need it next slide.</li>
+  </ol>
+
+  <p class="muted small" style="margin-top:0.8em;">
+    Same shape on
+    <strong>GCP, AWS, Azure, OVH, Hetzner, Civo, DigitalOcean, Linode</strong> —
+    the buttons are named differently, the sequence is identical.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  S3 — TWO THINGS PEOPLE MISS                              ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>S3 · Two things people always miss</h2>
+  <p class="muted">Both will quietly break your evening if you skip them.</p>
+
+  <div class="grid-2" style="margin-top:0.8em;">
+    <div class="card">
+      <h3 style="font-size:1.05em;">⚠️ Open port 22 (SSH)</h3>
+      <p class="small">
+        Cloud firewalls default to <em>denying inbound</em> on most clouds.
+        Find the firewall / security-group / network-rules page and
+        <strong>allow inbound TCP 22</strong> from your IP (or from
+        <code>0.0.0.0/0</code> if you accept the slightly larger surface).
+      </p>
+      <p class="muted xs" style="margin-top:0.4em;">
+        Also enable any extra ports you'll forward later
+        <span class="muted">(but if you tunnel via SSH, you don't need to).</span>
+      </p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1.05em;">⚠️ Increase disk size</h3>
+      <p class="small">
+        The default 10&nbsp;GB <strong>is not enough.</strong>
+        Docker layers, code-server extensions, agent venvs, and
+        <code>/workspace</code> artifacts add up fast.
+      </p>
+      <p class="accent small" style="margin-top:0.4em;">
+        Provision <strong>≥&nbsp;50&nbsp;GB</strong>. Cheap. Saves the night.
+      </p>
+    </div>
+  </div>
+
+  <p class="muted small center" style="margin-top:1em;">
+    Both are on the same VM-creation page. Don't accept defaults blindly.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  S4 — SSH IN                                              ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>S4 · SSH in</h2>
+
+<pre style="margin-top:0.4em; font-size:0.92em; line-height:1.5;">
+ssh -i ~/.ssh/aicamp  <span class="accent2">USERNAME</span>@<span class="accent">VM-PUBLIC-IP</span>
+
+<span class="muted"># forward a port at the same time, e.g. for Agent Zero's UI</span>
+ssh -i ~/.ssh/aicamp -L 50001:localhost:50001  <span class="accent2">USERNAME</span>@<span class="accent">VM-PUBLIC-IP</span>
+</pre>
+
+  <div class="card" style="margin-top:1em; border-color:rgba(255,107,53,0.4);">
+    <h3 style="font-size:1.0em; color:var(--accent);">⚠️ The GCP gotcha — most-asked question of the night</h3>
+    <p class="small" style="margin:0.3em 0;">
+      On <strong>Google Cloud (GCE)</strong>, the SSH username is
+      <strong>your Google-account username</strong> — the part before
+      <code>@</code> in your Google email — not <code>root</code>,
+      <code>debian</code>, or <code>ubuntu</code>.
+    </p>
+    <p class="small muted" style="margin:0.4em 0 0;">
+      AWS EC2 → <code>ec2-user</code> / <code>ubuntu</code> / <code>admin</code> (depends on the AMI).<br/>
+      OVH / Hetzner / DigitalOcean → <code>debian</code>, <code>ubuntu</code>, or <code>root</code>.<br/>
+      <span class="accent2">When in doubt:</span> the cloud console will show the username next to the SSH instructions.
+    </p>
+  </div>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  S5 — REACH THE WEB GUI · SSH PORT FORWARDING             ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>S5 · Reach the web GUI <span class="muted" style="font-size:0.6em;">— SSH port forwarding</span></h2>
+  <p class="muted" style="max-width:68ch;">
+    Agent Zero, code-server, Open WebUI — they all serve a browser UI from
+    inside the VM. <strong>Don't open the port to the internet.</strong>
+    Tunnel it over the SSH connection you already have.
+  </p>
+
+  <div class="grid-2" style="margin-top:0.6em;">
+    <div class="card" style="padding:0.9em 1em;">
+      <h3 style="font-size:1em; color:var(--accent2);">The mental model</h3>
+      <p class="small" style="margin:0.2em 0;">
+        The agent binds to <code>127.0.0.1:PORT</code> <em>on the VM</em> —
+        private, not reachable from the internet. SSH <code>-L</code> makes
+        that same port appear on your laptop.
+      </p>
+      <p class="xs muted" style="margin:0.4em 0 0;">
+        Only people with your SSH key can reach it. Zero public exposure.
+      </p>
+    </div>
+    <div class="card" style="padding:0.9em 1em;">
+      <h3 style="font-size:1em; color:var(--accent2);">Common ports</h3>
+      <p class="small" style="margin:0.2em 0; line-height:1.7;">
+        <strong>Agent Zero</strong> → <code>50001</code><br/>
+        <strong>code-server</strong> → <code>8080</code><br/>
+        <strong>Open WebUI</strong> → <code>3000</code><br/>
+        <strong>Cline ×N</strong> → <code>8080, 8081, …</code>
+      </p>
+    </div>
+  </div>
+
+<pre style="margin-top:0.8em; font-size:0.84em; line-height:1.5;">
+<span class="muted"># one tunnel — Agent Zero on the VM, http://localhost:50001 on your laptop</span>
+ssh -i ~/.ssh/aicamp -L <span class="accent">50001</span>:localhost:<span class="accent">50001</span>  USERNAME@VM-IP
+
+<span class="muted"># multiple at once — stack -L flags</span>
+ssh -i ~/.ssh/aicamp \
+    -L 50001:localhost:50001 \
+    -L  8080:localhost:8080  \
+    -L  3000:localhost:3000  USERNAME@VM-IP
+</pre>
+
+  <p class="muted small" style="margin-top:0.6em;">
+    Tired of typing it? Add a block to <code>~/.ssh/config</code> with
+    <code>LocalForward 50001 localhost:50001</code> — then just
+    <code>ssh aicamp</code>.
+  </p>
+</section>
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  S6 — INSTALL THE HARNESS                                 ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<section class="slide">
+  <h2>S6 · Install your harness — from its own homepage</h2>
+  <p class="muted" style="max-width:68ch;">
+    Every project has a one-liner on its landing page. The exact command
+    changes; the shape doesn't. Open the site, paste, run.
+  </p>
+
+  <div class="grid-3" style="margin-top:0.8em;">
+    <div class="card">
+      <h3 style="font-size:1em;">Hermes</h3>
+      <p class="xs muted" style="margin:0;"><a href="https://github.com/NousResearch/hermes-agent" target="_blank">github.com/NousResearch/hermes-agent</a></p>
+      <p class="small" style="margin-top:0.3em;">CLI · runs in <code>tmux</code> · <code>curl | bash</code>.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1em;">Pi</h3>
+      <p class="xs muted" style="margin:0;"><a href="https://github.com/mariozechner/pi-ai" target="_blank">github.com/mariozechner/pi-ai</a></p>
+      <p class="small" style="margin-top:0.3em;">CLI · BYOK · <code>npm install -g</code>.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1em;">Agent Zero</h3>
+      <p class="xs muted" style="margin:0;"><a href="https://agent-zero.ai" target="_blank">agent-zero.ai</a></p>
+      <p class="small" style="margin-top:0.3em;">Browser UI · <code>docker run</code> · forward the UI port over your SSH.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1em;">Cline</h3>
+      <p class="xs muted" style="margin:0;"><a href="https://cline.bot" target="_blank">cline.bot</a></p>
+      <p class="small" style="margin-top:0.3em;">VS Code extension · works inside <strong>code-server</strong> on the VM.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1em;">OpenCode</h3>
+      <p class="xs muted" style="margin:0;"><a href="https://opencode.ai" target="_blank">opencode.ai</a></p>
+      <p class="small" style="margin-top:0.3em;">CLI / VS Code · <code>curl | bash</code>.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1em;">code-server</h3>
+      <p class="xs muted" style="margin:0;"><a href="https://code-server.dev" target="_blank">code-server.dev</a></p>
+      <p class="small" style="margin-top:0.3em;">VS Code in a browser · <code>curl -fsSL https://code-server.dev/install.sh | sh</code> · forward <code>:8080</code>.</p>
+    </div>
+  </div>
+
+  <p class="accent center" style="margin-top:1em; font-size:1.05em;">
+    Key + VM + tunnel + a one-liner from a homepage. That's the whole rig.
+  </p>
+</section>
+
+
+<!-- ╔═══════════════════════════════════════════════════════════╗
+     ║  23 — THE PROCESS OF WORK   ·   DORMANT — DO NOT REMOVE   ║
+     ║                                                           ║
+     ║  This slide is intentionally hidden inside an HTML        ║
+     ║  comment block. To enable: remove the two marker lines    ║
+     ║  ( "DORMANT-START" / "DORMANT-END" ) below.               ║
+     ║  Tibor will populate the content on the day.              ║
+     ╚═══════════════════════════════════════════════════════════╝ -->
+<!-- DORMANT-START
+<section class="slide">
+  <h2>The process of work</h2>
+  <p class="lead muted" style="max-width:64ch;">
+    A look behind the deck — what built the deck.
+  </p>
+
+  <div class="grid-3" style="margin-top:0.8em;">
+    <div class="card">
+      <h3 class="accent2" style="font-size:0.95em;">Hermes</h3>
+      <p class="small">Orchestrator · drafted &amp; integrated · ran the §1–§16 packet.</p>
+    </div>
+    <div class="card">
+      <h3 class="accent2" style="font-size:0.95em;">Agent Zero</h3>
+      <p class="small">Live-web verification · 5 PNG screenshots from primary sources.</p>
+    </div>
+    <div class="card">
+      <h3 class="accent2" style="font-size:0.95em;">Pi</h3>
+      <p class="small">GitHub API checks · install-command verification · star counts.</p>
+    </div>
+  </div>
+
+  <p class="accent center" style="margin-top:1.2em; font-size:1.1em;">
+    The deck you just watched was built by the rig you just saw.
+  </p>
+  <p class="muted small center">
+    [TBD on the day — Tibor to swap in screenshots / artifact list / timing]
+  </p>
+</section>
+DORMANT-END -->
+
+</div>
+
+
+<script>
+  /* ─────────  the slide engine. ~30 lines. ────────── */
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  let i = 0;
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    counter.textContent = `${i + 1} / ${slides.length}`;
+    progress.style.width = `${((i + 1) / slides.length) * 100}%`;
+    // Reflect in URL hash for deep-linking & refresh
+    history.replaceState(null, '', `#${i + 1}`);
+  }
+  function next() { show(i + 1); }
+  function prev() { show(i - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { show(0); }
+    else if (e.key === 'End')  { show(slides.length - 1); }
+    else if (/^[0-9]$/.test(e.key)) { show(parseInt(e.key, 10) - 1); }
+  });
+
+  // Click on right half = next, left half = previous (only if not on a button/link)
+  document.addEventListener('click', e => {
+    if (e.target.closest('button, a')) return;
+    const half = window.innerWidth / 2;
+    if (e.clientX > half) next(); else prev();
+  });
+
+  // Boot from #N if present
+  const start = parseInt((location.hash || '#1').slice(1), 10);
+  show(isFinite(start) ? start - 1 : 0);
+</script>
+
+</body>
+</html>
